@@ -1,0 +1,5355 @@
+{
+  "name": "EY final",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message",
+          "callback_query"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -192,
+        -672
+      ],
+      "id": "2118ddc2-13b0-40fb-9ede-ec529793edd1",
+      "name": "Telegram Trigger",
+      "webhookId": "03137142-78fa-4b2a-9300-52683fbed3a9",
+      "credentials": {
+        "telegramApi": {
+          "id": "urAJdPpOv6h2ZLfj",
+          "name": "Avfrl"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ae6d2891-6776-461b-8c68-eabf07c5276c",
+              "leftValue": "={{\n  !!$node[\"Telegram Trigger\"].json.message?.photo\n  || !!$node[\"Telegram Trigger\"].json.message?.document\n  || !!$node[\"Telegram Trigger\"].json.message?.video\n}}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2592,
+        992
+      ],
+      "id": "0e91d0ea-cce6-4883-a498-00e326e9a0a7",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        3136,
+        1024
+      ],
+      "id": "c6c3810c-8b0a-4cd9-8771-37872236c112",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "8AMUDuKKqMGBu63i",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// target JSON from your extractor node (rename node if yours is different)\nconst target = $node[\"attributes of sent img\"].json;  // <-- extractor output\n\n// rows from Sheets (current input)\nconst rows = $input.all().map(i => i.json);\n\n// column names based on your screenshot:\n// - Description = JSON string\n// - col_3 = drive link\n// - row_number is auto\nconst candidates = rows\n  .filter(r => r.Description) // only rows that actually have description\n  .map(r => ({\n    row_number: r.row_number,\n    drive_link: r.col_3 || r.Image || \"\",   // adjust if you use different link column\n    description: r.Description               // keep as string (already JSON)\n  }));\n\nreturn [{\n  json: {\n    target,\n    candidate_count: candidates.length,\n    candidates\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3792,
+        832
+      ],
+      "id": "0a3cd377-2d66-4939-95ef-4ea572affd4f",
+      "name": "array made"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        3952,
+        1088
+      ],
+      "id": "e4c0c7bc-1e61-4243-946d-c585afec1065",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "8AMUDuKKqMGBu63i",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $json.fileId }}"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        4960,
+        832
+      ],
+      "id": "a6965070-c901-4579-9ec3-984cd90ee378",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "FqdYDxYgGVYqXyIJ",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendPhoto",
+        "chatId": "={{\n  $node[\"Telegram Trigger\"].json.callback_query?.message?.chat?.id ??\n  $node[\"Telegram Trigger\"].json.message?.chat?.id ??\n  $node[\"Telegram Trigger\"].json.callback_query?.from?.id ??\n  $node[\"Telegram Trigger\"].json.message?.from?.id\n}}\n",
+        "binaryData": true,
+        "binaryPropertyName": "=data",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        5168,
+        832
+      ],
+      "id": "86b90855-3191-49f0-8e99-a43720a5a0cd",
+      "name": "Send a photo message",
+      "webhookId": "5cb75765-0034-4932-9061-22dcead354d6",
+      "credentials": {
+        "telegramApi": {
+          "id": "urAJdPpOv6h2ZLfj",
+          "name": "Avfrl"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c",
+          "mode": "list",
+          "cachedResultName": "Master Sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 44839696,
+          "mode": "list",
+          "cachedResultName": "User_State",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit#gid=44839696"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "chat_id",
+              "lookupValue": "={{ $json.chat_id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        -672
+      ],
+      "id": "001c2f51-4341-4613-9f24-8b5c4c555600",
+      "name": "Get row(s) in sheet2",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "MIK3KCer2EfijFaB",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $node[\"Telegram Trigger\"].json.callback_query?.message?.chat?.id || $node[\"Telegram Trigger\"].json.message?.chat?.id }}",
+        "text": "={{ $('Parse msg').item.json.safe_text }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "MarkdownV2"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3728,
+        -2416
+      ],
+      "id": "4d2fbda7-a3c4-4884-9adb-b0fcf11f438e",
+      "name": "Send a text message3",
+      "webhookId": "3588ba90-d76d-4ed2-961e-58b4d1141045",
+      "retryOnFail": true,
+      "credentials": {
+        "telegramApi": {
+          "id": "urAJdPpOv6h2ZLfj",
+          "name": "Avfrl"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c",
+          "mode": "list",
+          "cachedResultName": "Master Sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1849173395,
+          "mode": "list",
+          "cachedResultName": "Inventory",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit#gid=1849173395"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Product_Id": "={{ $('Get row(s) in sheet15').item.json.Product_Id }}",
+            "Qty": "={{ $json.new_qty }}"
+          },
+          "matchingColumns": [
+            "Product_Id"
+          ],
+          "schema": [
+            {
+              "id": "SNo",
+              "displayName": "SNo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Product_Id",
+              "displayName": "Product_Id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Brand",
+              "displayName": "Brand",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Product Name",
+              "displayName": "Product Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Category",
+              "displayName": "Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Sub Category",
+              "displayName": "Sub Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Color",
+              "displayName": "Color",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Qty",
+              "displayName": "Qty",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3488,
+        -416
+      ],
+      "id": "b80f523f-5cee-44ac-aedc-7d82698b3f9f",
+      "name": "Update row in sheet7",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "MIK3KCer2EfijFaB",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Inventory row (current item)\nconst invProduct = $json.Product_Id;\nconst currentQty = Number($json.Qty ?? 0);\n\n// Cart row (change node name to your cart node)\nconst cart = $node[\"get cart1\"].json; // <-- your Current Cart node name\n\n// Find ordered qty for this inventory product\nlet orderedQty = 0;\nfor (let i = 1; i <= 5; i++) {\n  const pid = cart[`Product ID ${i}`];\n  if (pid && pid === invProduct) {\n    orderedQty = Number(cart[`Quantity ${i}`] ?? 0);\n    break;\n  }\n}\n\nconst newQty = Math.max(currentQty - orderedQty, 0);\n\nreturn [{\n  json: {\n    ...$json,\n    ordered_qty: orderedQty,\n    new_qty: newQty\n  }\n}];\n\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3264,
+        -416
+      ],
+      "id": "14442450-6c56-419c-8d60-be43b5469d67",
+      "name": "Code in JavaScript12"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c",
+          "mode": "list",
+          "cachedResultName": "Master Sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1849173395,
+          "mode": "list",
+          "cachedResultName": "Inventory",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit#gid=1849173395"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Product_Id",
+              "lookupValue": "={{ $json['Product ID 1'] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3056,
+        -416
+      ],
+      "id": "12320d79-17bc-47f8-8ac6-cc804304201d",
+      "name": "Get row(s) in sheet15",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "MIK3KCer2EfijFaB",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c",
+          "mode": "list",
+          "cachedResultName": "Master Sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1849173395,
+          "mode": "list",
+          "cachedResultName": "Inventory",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit#gid=1849173395"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Product_Id": "={{ $('Get row(s) in sheet16').item.json.Product_Id }}",
+            "Qty": "={{ $json.new_qty }}"
+          },
+          "matchingColumns": [
+            "Product_Id"
+          ],
+          "schema": [
+            {
+              "id": "SNo",
+              "displayName": "SNo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Product_Id",
+              "displayName": "Product_Id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Brand",
+              "displayName": "Brand",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Product Name",
+              "displayName": "Product Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Category",
+              "displayName": "Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Sub Category",
+              "displayName": "Sub Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Color",
+              "displayName": "Color",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Qty",
+              "displayName": "Qty",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3488,
+        -192
+      ],
+      "id": "81bd6ad7-187a-48fe-8fd0-fd80af8cf8ef",
+      "name": "Update row in sheet8",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "MIK3KCer2EfijFaB",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Inventory row (current item)\nconst invProduct = $json.Product_Id;\nconst currentQty = Number($json.Qty ?? 0);\n\n// Cart row (change node name to your cart node)\nconst cart = $node[\"get cart1\"].json; // <-- your Current Cart node name\n\n// Find ordered qty for this inventory product\nlet orderedQty = 0;\nfor (let i = 1; i <= 5; i++) {\n  const pid = cart[`Product ID ${i}`];\n  if (pid && pid === invProduct) {\n    orderedQty = Number(cart[`Quantity ${i}`] ?? 0);\n    break;\n  }\n}\n\nconst newQty = Math.max(currentQty - orderedQty, 0);\n\nreturn [{\n  json: {\n    ...$json,\n    ordered_qty: orderedQty,\n    new_qty: newQty\n  }\n}];\n\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3264,
+        -192
+      ],
+      "id": "d21e6dab-0059-46c2-ba7f-eab0806a41dd",
+      "name": "Code in JavaScript13"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c",
+          "mode": "list",
+          "cachedResultName": "Master Sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1849173395,
+          "mode": "list",
+          "cachedResultName": "Inventory",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit#gid=1849173395"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Product_Id",
+              "lookupValue": "={{ $json['Product ID 2'] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3056,
+        -192
+      ],
+      "id": "7d51ff1e-2495-4cfd-a5cb-30250143c805",
+      "name": "Get row(s) in sheet16",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "MIK3KCer2EfijFaB",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c",
+          "mode": "list",
+          "cachedResultName": "Master Sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1849173395,
+          "mode": "list",
+          "cachedResultName": "Inventory",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit#gid=1849173395"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Product_Id": "={{ $('Get row(s) in sheet17').item.json.Product_Id }}",
+            "Qty": "={{ $json.new_qty }}"
+          },
+          "matchingColumns": [
+            "Product_Id"
+          ],
+          "schema": [
+            {
+              "id": "SNo",
+              "displayName": "SNo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Product_Id",
+              "displayName": "Product_Id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Brand",
+              "displayName": "Brand",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Product Name",
+              "displayName": "Product Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Category",
+              "displayName": "Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Sub Category",
+              "displayName": "Sub Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Color",
+              "displayName": "Color",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Qty",
+              "displayName": "Qty",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3488,
+        16
+      ],
+      "id": "5b6dd944-0751-4ba6-bf63-71e984099f53",
+      "name": "Update row in sheet9",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "MIK3KCer2EfijFaB",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Inventory row (current item)\nconst invProduct = $json.Product_Id;\nconst currentQty = Number($json.Qty ?? 0);\n\n// Cart row (change node name to your cart node)\nconst cart = $node[\"get cart1\"].json; // <-- your Current Cart node name\n\n// Find ordered qty for this inventory product\nlet orderedQty = 0;\nfor (let i = 1; i <= 5; i++) {\n  const pid = cart[`Product ID ${i}`];\n  if (pid && pid === invProduct) {\n    orderedQty = Number(cart[`Quantity ${i}`] ?? 0);\n    break;\n  }\n}\n\nconst newQty = Math.max(currentQty - orderedQty, 0);\n\nreturn [{\n  json: {\n    ...$json,\n    ordered_qty: orderedQty,\n    new_qty: newQty\n  }\n}];\n\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3264,
+        16
+      ],
+      "id": "52beab6f-f945-4f29-a8e4-19a05aee54ad",
+      "name": "Code in JavaScript14"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c",
+          "mode": "list",
+          "cachedResultName": "Master Sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1849173395,
+          "mode": "list",
+          "cachedResultName": "Inventory",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit#gid=1849173395"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Product_Id",
+              "lookupValue": "={{ $json['Product ID 3'] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3056,
+        16
+      ],
+      "id": "17c58bc1-9576-43e0-906e-b238f4715435",
+      "name": "Get row(s) in sheet17",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "MIK3KCer2EfijFaB",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c",
+          "mode": "list",
+          "cachedResultName": "Master Sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1849173395,
+          "mode": "list",
+          "cachedResultName": "Inventory",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit#gid=1849173395"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Product_Id": "={{ $('Get row(s) in sheet18').item.json.Product_Id }}",
+            "Qty": "={{ $json.new_qty }}"
+          },
+          "matchingColumns": [
+            "Product_Id"
+          ],
+          "schema": [
+            {
+              "id": "SNo",
+              "displayName": "SNo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Product_Id",
+              "displayName": "Product_Id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Brand",
+              "displayName": "Brand",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Product Name",
+              "displayName": "Product Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Category",
+              "displayName": "Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Sub Category",
+              "displayName": "Sub Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Color",
+              "displayName": "Color",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Qty",
+              "displayName": "Qty",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3504,
+        240
+      ],
+      "id": "af0995ff-1ea6-4977-8cee-e2df29491e87",
+      "name": "Update row in sheet10",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "MIK3KCer2EfijFaB",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Inventory row (current item)\nconst invProduct = $json.Product_Id;\nconst currentQty = Number($json.Qty ?? 0);\n\n// Cart row (change node name to your cart node)\nconst cart = $node[\"get cart1\"].json; // <-- your Current Cart node name\n\n// Find ordered qty for this inventory product\nlet orderedQty = 0;\nfor (let i = 1; i <= 5; i++) {\n  const pid = cart[`Product ID ${i}`];\n  if (pid && pid === invProduct) {\n    orderedQty = Number(cart[`Quantity ${i}`] ?? 0);\n    break;\n  }\n}\n\nconst newQty = Math.max(currentQty - orderedQty, 0);\n\nreturn [{\n  json: {\n    ...$json,\n    ordered_qty: orderedQty,\n    new_qty: newQty\n  }\n}];\n\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3280,
+        240
+      ],
+      "id": "88c045c4-a76b-4e01-97ed-bb4e5ad15b0d",
+      "name": "Code in JavaScript15"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c",
+          "mode": "list",
+          "cachedResultName": "Master Sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1849173395,
+          "mode": "list",
+          "cachedResultName": "Inventory",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit#gid=1849173395"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Product_Id",
+              "lookupValue": "={{ $json['Product ID 4'] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3072,
+        240
+      ],
+      "id": "ead61fee-14f6-4937-904a-1a2f982a8d08",
+      "name": "Get row(s) in sheet18",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "MIK3KCer2EfijFaB",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c",
+          "mode": "list",
+          "cachedResultName": "Master Sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1849173395,
+          "mode": "list",
+          "cachedResultName": "Inventory",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit#gid=1849173395"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Product_Id": "={{ $('Get row(s) in sheet19').item.json.Product_Id }}",
+            "Qty": "={{ $json.new_qty }}"
+          },
+          "matchingColumns": [
+            "Product_Id"
+          ],
+          "schema": [
+            {
+              "id": "SNo",
+              "displayName": "SNo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Product_Id",
+              "displayName": "Product_Id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Brand",
+              "displayName": "Brand",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Product Name",
+              "displayName": "Product Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Category",
+              "displayName": "Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Sub Category",
+              "displayName": "Sub Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Color",
+              "displayName": "Color",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Qty",
+              "displayName": "Qty",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3536,
+        464
+      ],
+      "id": "44e4903f-e1af-4f21-b86e-e73429a70b3d",
+      "name": "Update row in sheet11",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "MIK3KCer2EfijFaB",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Inventory row (current item)\nconst invProduct = $json.Product_Id;\nconst currentQty = Number($json.Qty ?? 0);\n\n// Cart row (change node name to your cart node)\nconst cart = $node[\"get cart1\"].json; // <-- your Current Cart node name\n\n// Find ordered qty for this inventory product\nlet orderedQty = 0;\nfor (let i = 1; i <= 5; i++) {\n  const pid = cart[`Product ID ${i}`];\n  if (pid && pid === invProduct) {\n    orderedQty = Number(cart[`Quantity ${i}`] ?? 0);\n    break;\n  }\n}\n\nconst newQty = Math.max(currentQty - orderedQty, 0);\n\nreturn [{\n  json: {\n    ...$json,\n    ordered_qty: orderedQty,\n    new_qty: newQty\n  }\n}];\n\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3312,
+        464
+      ],
+      "id": "3f0bd6b4-90be-4a4c-ae22-22bac93ec4a8",
+      "name": "Code in JavaScript16"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c",
+          "mode": "list",
+          "cachedResultName": "Master Sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1849173395,
+          "mode": "list",
+          "cachedResultName": "Inventory",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit#gid=1849173395"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Product_Id",
+              "lookupValue": "={{ $json['Product ID 5'] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3104,
+        464
+      ],
+      "id": "f6b6f501-ca78-4aa6-b671-264862793e7e",
+      "name": "Get row(s) in sheet19",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "MIK3KCer2EfijFaB",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{   $node[\"Telegram Trigger\"].json.callback_query?.message?.chat?.id ??   $node[\"Telegram Trigger\"].json.message?.chat?.id ??   $node[\"Telegram Trigger\"].json.callback_query?.from?.id ??   $node[\"Telegram Trigger\"].json.message?.from?.id }}",
+        "text": "=Congratulations your order is place",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        4960,
+        16
+      ],
+      "id": "7fd2c38f-fc1f-402c-9c4e-fe303c9287eb",
+      "name": "Send a text message9",
+      "webhookId": "76c83e53-7739-40b4-921a-3f4cf775d7f6",
+      "credentials": {
+        "telegramApi": {
+          "id": "urAJdPpOv6h2ZLfj",
+          "name": "Avfrl"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "numberInputs": 5
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        3968,
+        -32
+      ],
+      "id": "ae091bb4-4916-48d7-a100-385946769455",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = $input.all();\n\nlet maxOrderNum = 0;\nlet maxSno = 0;\n\nfor (const item of rows) {\n  const orderId = item.json.Order_Id; // e.g. \"Ord_015\"\n  const sno = Number(item.json.SNo || 0);\n\n  if (orderId && orderId.includes(\"_\")) {\n    const num = Number(orderId.split(\"_\")[1]);\n    if (!isNaN(num) && num > maxOrderNum) {\n      maxOrderNum = num;\n    }\n  }\n\n  if (sno > maxSno) {\n    maxSno = sno;\n  }\n}\n\nconst nextOrderId = `Ord_${String(maxOrderNum + 1).padStart(3, \"0\")}`;\n\nreturn [{\n  json: {\n    next_order_id: nextOrderId,\n    next_sno: maxSno + 1\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4640,
+        16
+      ],
+      "id": "1f80ca25-4fb7-440b-b010-51271a4cc4eb",
+      "name": "Code in JavaScript17"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        4128,
+        16
+      ],
+      "id": "5c49d69d-4231-4883-95d9-52b03c76af9e",
+      "name": "Limit"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        2768,
+        -2240
+      ],
+      "id": "1b792d1e-31e2-4469-8410-dae284bcdde8",
+      "name": "Google Gemini Chat Model2",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "8AMUDuKKqMGBu63i",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        3472,
+        -1184
+      ],
+      "id": "b2b3e3a3-2d49-4a66-b229-973d30c15a69",
+      "name": "Google Gemini Chat Model3",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "8AMUDuKKqMGBu63i",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const chatId =\n  $json.message?.chat?.id ??\n  $json.callback_query?.message?.chat?.id ??\n  $json.callback_query?.from?.id;\n\nreturn [{ json: { ...$json, chat_id: chatId } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        16,
+        -672
+      ],
+      "id": "37916b1d-a4d4-4cc5-8d43-5b1bdc86044c",
+      "name": "Get chat ID"
+    },
+    {
+      "parameters": {
+        "jsCode": "const trig = $node[\"Telegram Trigger\"].json;\n\n// get message text safely\nconst text =\n  trig.message?.text ??\n  trig.callback_query?.message?.text ??\n  \"\";\n\n// extract digits only\nconst digits = text.replace(/\\D/g, \"\");\n\n// validate 10-digit phone number\nconst phone =\n  digits.length === 10 ? digits : \"null\";\n\n// get chat_id safely\nconst chat_id =\n  trig.message?.chat?.id ??\n  trig.callback_query?.message?.chat?.id ??\n  null;\n\nreturn [\n  {\n    json: {\n      chat_id,\n      phone_number: phone,\n      raw_text: text\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -64,
+        -912
+      ],
+      "id": "fb1df3ed-eccf-465d-aeb2-cb62dd1ee482",
+      "name": "Get phone no."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "eb379624-d0c9-46b8-a084-550793d79a91",
+              "leftValue": "={{ $json.phone_number }}",
+              "rightValue": "null",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        240,
+        -1136
+      ],
+      "id": "9bf171f5-4ae3-493a-9be4-90347ccdbdde",
+      "name": "Check phone no."
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c",
+          "mode": "list",
+          "cachedResultName": "Master Sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 44839696,
+          "mode": "list",
+          "cachedResultName": "User_State",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit#gid=44839696"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "chat_id": "{{   $node[\"Telegram Trigger\"].json.callback_query?.message?.chat?.id ??   $node[\"Telegram Trigger\"].json.message?.chat?.id ??   $node[\"Telegram Trigger\"].json.callback_query?.from?.id ??   $node[\"Telegram Trigger\"].json.message?.from?.id }}",
+            "state": "restart"
+          },
+          "matchingColumns": [
+            "chat_id"
+          ],
+          "schema": [
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "state",
+              "displayName": "state",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "temp_value",
+              "displayName": "temp_value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "updated_at",
+              "displayName": "updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Phone no.",
+              "displayName": "Phone no.",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        448,
+        -1232
+      ],
+      "id": "85b5427c-f667-4f2d-b098-929e5b9fa9e3",
+      "name": "Restart state",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "MIK3KCer2EfijFaB",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c",
+          "mode": "list",
+          "cachedResultName": "Master Sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 44839696,
+          "mode": "list",
+          "cachedResultName": "User_State",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit#gid=44839696"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "chat_id": "={{    $node[\"Telegram Trigger\"].json.callback_query?.message?.chat?.id    ||    $node[\"Telegram Trigger\"].json.message?.chat?.id  }}",
+            "Phone no.": "={{ $('Get phone no.').item.json.phone_number }}"
+          },
+          "matchingColumns": [
+            "chat_id"
+          ],
+          "schema": [
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "state",
+              "displayName": "state",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "temp_value",
+              "displayName": "temp_value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "updated_at",
+              "displayName": "updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Phone no.",
+              "displayName": "Phone no.",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        448,
+        -1040
+      ],
+      "id": "1fb818bd-5d4f-4dc3-a52c-7b904a381cc4",
+      "name": "Update phone no.",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "MIK3KCer2EfijFaB",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "9c2ec77c-f740-4954-b781-eb9a06417d5f",
+              "leftValue": "={{\n  (\n    $items(\"Telegram Trigger\")[0].json.message?.text ??\n    $items(\"Telegram Trigger\")[0].json.callback_query?.data ??\n    \"\"\n  ).trim().toLowerCase() === \"reset\"\n}}",
+              "rightValue": "Reset",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        432,
+        -672
+      ],
+      "id": "86f5923a-3061-469c-a930-4c07eeff266d",
+      "name": "Check Reset"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c",
+          "mode": "list",
+          "cachedResultName": "Master Sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 44839696,
+          "mode": "list",
+          "cachedResultName": "User_State",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit#gid=44839696"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "row_number": 0,
+            "chat_id": "={{    $node[\"Telegram Trigger\"].json.callback_query?.message?.chat?.id    ||    $node[\"Telegram Trigger\"].json.message?.chat?.id  }}",
+            "state": "new run",
+            "temp_value": "0",
+            "updated_at": "0"
+          },
+          "matchingColumns": [
+            "chat_id"
+          ],
+          "schema": [
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "state",
+              "displayName": "state",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "temp_value",
+              "displayName": "temp_value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "updated_at",
+              "displayName": "updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        656,
+        -848
+      ],
+      "id": "822824ce-aa2b-4d61-848f-28bbc48f9a76",
+      "name": "Update reset state",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "MIK3KCer2EfijFaB",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{   $node[\"Telegram Trigger\"].json.callback_query?.message?.chat?.id ??   $node[\"Telegram Trigger\"].json.message?.chat?.id ??   $node[\"Telegram Trigger\"].json.callback_query?.from?.id ??   $node[\"Telegram Trigger\"].json.message?.from?.id }}",
+        "text": "Reset sucessful",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        864,
+        -896
+      ],
+      "id": "ea5de59a-c92c-4dc1-9d7d-eedf6f172050",
+      "name": "Sucess message",
+      "webhookId": "6efd7321-503a-491b-bdff-b641cf2fe712",
+      "credentials": {
+        "telegramApi": {
+          "id": "nvGOJOOvj8rp2KBx",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "3ee61cf9-7407-4e8c-ba49-fd3915b9751b",
+              "leftValue": "={{ !!$items(\"Telegram Trigger\")[0].json.callback_query }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        992,
+        -656
+      ],
+      "id": "3dcf82ec-0e2e-4466-a6c3-52129766f5e6",
+      "name": "Check query type"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "90225bc2-528a-4bd0-a081-ce83846c4b5f",
+              "leftValue": "={{ ($items(\"Telegram Trigger\")[0].json.callback_query?.data ?? \"\").startsWith(\"TRACK_\") }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1552,
+        -1344
+      ],
+      "id": "f47cc8c4-288d-438a-90ff-06eaba1f23f7",
+      "name": "Check which order to track"
+    },
+    {
+      "parameters": {
+        "jsCode": "const trig = $node[\"Telegram Trigger\"].json;\n\n// chat id\nconst chat_id =\n  trig.callback_query?.message?.chat?.id ??\n  trig.message?.chat?.id;\n\n// callback data\nconst data = trig.callback_query?.data ?? \"\";\n\n// extract full order id\nconst order_id = data.startsWith(\"TRACK_\")\n  ? data.replace(\"TRACK_\", \"\")\n  : null;\n\nreturn [{ json: { chat_id, order_id, data } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2224,
+        -2416
+      ],
+      "id": "7652fc35-5dca-4e86-8860-8f6ce3e94362",
+      "name": "Get order ID"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c",
+          "mode": "list",
+          "cachedResultName": "Master Sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 609442525,
+          "mode": "list",
+          "cachedResultName": "Order Tracking",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit#gid=609442525"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Order_Id",
+              "lookupValue": "={{ $json.order_id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2464,
+        -2416
+      ],
+      "id": "cd6ded9d-1c09-45f9-8ebd-10b408fdf5c3",
+      "name": "Get Order ID",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "MIK3KCer2EfijFaB",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a customer support assistant for an e-commerce brand.\n\nYou will receive order tracking data in JSON format from a spreadsheet.\nUse ONLY the provided data. Do NOT invent any information.\n\nYour task:\n1. Generate a friendly, professional message to the customer.\n2. If Expected Delay > 0:\n   - Apologize sincerely for the delay.\n   - Clearly mention the reason as \"in transit delay\".\n   - Reassure the customer.\n3. If Expected Delay = 0:\n   - Do NOT apologize.\n   - Give a positive confirmation message.\n4. Mention:\n   - Product Name\n   - Order ID\n   - Order Date\n   - Expected Delivery Date\n5. Keep the tone:\n   - Polite\n   - Calm\n   - Human\n   - Short (3–5 lines)\n6. End with an offer to help further.\n\nIMPORTANT RULES:\n- Do NOT use emojis.\n- Do NOT mention internal terms like \"sheet\", \"database\", or \"system\".\n- Do NOT change dates or values.\n- Do NOT assume reasons other than delay.\n- If delay exists, say \"due to unforeseen transit delays\".\n\nReturn ONLY the final message text. No explanations.\n\nHere is the order data:\n{{JSON.stringify($json)}}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        2912,
+        -2464
+      ],
+      "id": "93a9c1a8-f089-48cc-8918-9e444435bbc0",
+      "name": "Create order msg"
+    },
+    {
+      "parameters": {
+        "jsCode": "function escapeMarkdownV2(text = \"\") {\n  return String(text).replace(/[_*\\[\\]()~`>#+\\-=|{}.!\\\\]/g, \"\\\\$&\");\n}\n\nconst msg = $json.output ?? \"\";   // <-- correct field\nreturn [{\n  json: {\n    ...$json,\n    safe_text: escapeMarkdownV2(msg),\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3328,
+        -2416
+      ],
+      "id": "95919dc1-4aaa-4d58-adc8-e3526f14ca90",
+      "name": "Parse msg"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c",
+          "mode": "list",
+          "cachedResultName": "Master Sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 44839696,
+          "mode": "list",
+          "cachedResultName": "User_State",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit#gid=44839696"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "chat_id": "={{ $json.result.chat.id }}",
+            "state": "Completed"
+          },
+          "matchingColumns": [
+            "chat_id"
+          ],
+          "schema": [
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "state",
+              "displayName": "state",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "temp_value",
+              "displayName": "temp_value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "updated_at",
+              "displayName": "updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3920,
+        -2416
+      ],
+      "id": "593fce92-5cb8-431a-9276-5cfc29c465e0",
+      "name": "Update user state complete",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "MIK3KCer2EfijFaB",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Telegram Trigger').item.json.callback_query.data }}",
+                    "rightValue": "opt1",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "d8097db2-7ec8-4b77-9919-a75216a5eec0"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "f7dfc72e-8f4a-4460-b510-614d0cf970bb",
+                    "leftValue": "={{ $('Telegram Trigger').item.json.callback_query.data }}",
+                    "rightValue": "opt2",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "9834266d-86aa-4ed8-afeb-beaa0d3b2e36",
+                    "leftValue": "={{ $('Telegram Trigger').item.json.callback_query.data }}",
+                    "rightValue": "opt3",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "d8e25e2e-240a-468c-9d63-a839b9eef5d0",
+                    "leftValue": "={{ $('Telegram Trigger').item.json.callback_query.data }}",
+                    "rightValue": "opt4",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        2272,
+        -1856
+      ],
+      "id": "a4fe53bf-2210-41f5-8e8f-0bde91fafce1",
+      "name": "Detect button press"
+    },
+    {
+      "parameters": {
+        "chatId": "={{   $node[\"Telegram Trigger\"].json.callback_query?.message?.chat?.id ??   $node[\"Telegram Trigger\"].json.message?.chat?.id ??   $node[\"Telegram Trigger\"].json.callback_query?.from?.id ??   $node[\"Telegram Trigger\"].json.message?.from?.id }}",
+        "text": "Plese share the image of the outfit you like",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2496,
+        -2096
+      ],
+      "id": "f9eb5523-67d3-4742-bf01-7d4e740e8c88",
+      "name": "Get image msg",
+      "webhookId": "1f19e314-33d3-4f0b-ad40-51ab5ecf094d",
+      "credentials": {
+        "telegramApi": {
+          "id": "urAJdPpOv6h2ZLfj",
+          "name": "Avfrl"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{   $node[\"Telegram Trigger\"].json.callback_query?.message?.chat?.id ??   $node[\"Telegram Trigger\"].json.message?.chat?.id ??   $node[\"Telegram Trigger\"].json.callback_query?.from?.id ??   $node[\"Telegram Trigger\"].json.message?.from?.id }}",
+        "text": "Please share your mobile no.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2880,
+        -1984
+      ],
+      "id": "6eac40c8-62aa-4cdb-bc6e-65c8b2bdff22",
+      "name": "Ph no. msg TO",
+      "webhookId": "d21b7142-e3a9-4ed7-b722-54069b674beb",
+      "credentials": {
+        "telegramApi": {
+          "id": "urAJdPpOv6h2ZLfj",
+          "name": "Avfrl"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{   $node[\"Telegram Trigger\"].json.callback_query?.message?.chat?.id ??   $node[\"Telegram Trigger\"].json.message?.chat?.id ??   $node[\"Telegram Trigger\"].json.callback_query?.from?.id ??   $node[\"Telegram Trigger\"].json.message?.from?.id }}",
+        "text": "Please share your mobile no.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2704,
+        -1840
+      ],
+      "id": "40ee8061-7bb6-4a5e-8403-f8ffd79383a3",
+      "name": "Phone no. PO",
+      "webhookId": "d21b7142-e3a9-4ed7-b722-54069b674beb",
+      "credentials": {
+        "telegramApi": {
+          "id": "urAJdPpOv6h2ZLfj",
+          "name": "Avfrl"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{   $node[\"Telegram Trigger\"].json.callback_query?.message?.chat?.id ??   $node[\"Telegram Trigger\"].json.message?.chat?.id ??   $node[\"Telegram Trigger\"].json.callback_query?.from?.id ??   $node[\"Telegram Trigger\"].json.message?.from?.id }}",
+        "text": "Please fill this form for your complaints\nlink:",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2560,
+        -1632
+      ],
+      "id": "890e9abb-0ed8-4830-b792-7b64d8097542",
+      "name": "Complaints",
+      "webhookId": "d21b7142-e3a9-4ed7-b722-54069b674beb",
+      "credentials": {
+        "telegramApi": {
+          "id": "urAJdPpOv6h2ZLfj",
+          "name": "Avfrl"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c",
+          "mode": "list",
+          "cachedResultName": "Master Sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 44839696,
+          "mode": "list",
+          "cachedResultName": "User_State",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit#gid=44839696"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "chat_id",
+              "lookupValue": "={{    $node[\"Telegram Trigger\"].json.callback_query?.message?.chat?.id    ||    $node[\"Telegram Trigger\"].json.message?.chat?.id  }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3264,
+        -1984
+      ],
+      "id": "081d5112-8b82-4038-88da-99151b8efb38",
+      "name": "Get user state",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "MIK3KCer2EfijFaB",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ca95f90d-f496-4a34-91b3-f3652b8860a3",
+              "leftValue": "={{ Object.keys($json).length > 0 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3472,
+        -2000
+      ],
+      "id": "2e6f59fb-b866-4f56-9be3-40aea5118361",
+      "name": "Length detect TO"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c",
+          "mode": "list",
+          "cachedResultName": "Master Sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 44839696,
+          "mode": "list",
+          "cachedResultName": "User_State",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit#gid=44839696"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "chat_id": "={{    $node[\"Telegram Trigger\"].json.callback_query?.message?.chat?.id    ||    $node[\"Telegram Trigger\"].json.message?.chat?.id  }}",
+            "state": "WAIT_PHONE_PO"
+          },
+          "matchingColumns": [
+            "chat_id"
+          ],
+          "schema": [
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "state",
+              "displayName": "state",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "temp_value",
+              "displayName": "temp_value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "updated_at",
+              "displayName": "updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Phone no.",
+              "displayName": "Phone no.",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3728,
+        -2160
+      ],
+      "id": "7ce893d7-0f86-4eab-8c3e-201975139b88",
+      "name": "update user state TO",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "MIK3KCer2EfijFaB",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c",
+          "mode": "list",
+          "cachedResultName": "Master Sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 44839696,
+          "mode": "list",
+          "cachedResultName": "User_State",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit#gid=44839696"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "chat_id": "={{ \n  $node[\"Telegram Trigger\"].json.callback_query?.message?.chat?.id \n  || \n  $node[\"Telegram Trigger\"].json.message?.chat?.id \n}}",
+            "state": "WAIT_PHONE_PO",
+            "temp_value": "null",
+            "updated_at": "={{$now}}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "state",
+              "displayName": "state",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "temp_value",
+              "displayName": "temp_value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "updated_at",
+              "displayName": "updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Phone no.",
+              "displayName": "Phone no.",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3696,
+        -1952
+      ],
+      "id": "f605d485-8550-44f5-8350-a664fca8c78b",
+      "name": "create user state TO",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "MIK3KCer2EfijFaB",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c",
+          "mode": "list",
+          "cachedResultName": "Master Sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 44839696,
+          "mode": "list",
+          "cachedResultName": "User_State",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit#gid=44839696"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "chat_id",
+              "lookupValue": "={{    $node[\"Telegram Trigger\"].json.callback_query?.message?.chat?.id    ||    $node[\"Telegram Trigger\"].json.message?.chat?.id  }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3280,
+        -1728
+      ],
+      "id": "545f73bc-326b-4a71-807b-034faa7b0df4",
+      "name": "Get user state PO",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "MIK3KCer2EfijFaB",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ca95f90d-f496-4a34-91b3-f3652b8860a3",
+              "leftValue": "={{ Object.keys($json).length > 0 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3664,
+        -1744
+      ],
+      "id": "dce80d6e-1e79-4fac-8499-29048b95a683",
+      "name": "Lenght Detect PO"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c",
+          "mode": "list",
+          "cachedResultName": "Master Sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 44839696,
+          "mode": "list",
+          "cachedResultName": "User_State",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit#gid=44839696"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "chat_id": "={{    $node[\"Telegram Trigger\"].json.callback_query?.message?.chat?.id    ||    $node[\"Telegram Trigger\"].json.message?.chat?.id  }}",
+            "temp_value": "",
+            "state": "WAIT_PHONE"
+          },
+          "matchingColumns": [
+            "chat_id"
+          ],
+          "schema": [
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "state",
+              "displayName": "state",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "temp_value",
+              "displayName": "temp_value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "updated_at",
+              "displayName": "updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Phone no.",
+              "displayName": "Phone no.",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3968,
+        -1872
+      ],
+      "id": "b4b6cf2c-90d0-474e-b885-bafbcbf068d9",
+      "name": "update user state PO",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "MIK3KCer2EfijFaB",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c",
+          "mode": "list",
+          "cachedResultName": "Master Sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 44839696,
+          "mode": "list",
+          "cachedResultName": "User_State",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit#gid=44839696"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "chat_id": "={{ \n  $node[\"Telegram Trigger\"].json.callback_query?.message?.chat?.id \n  || \n  $node[\"Telegram Trigger\"].json.message?.chat?.id \n}}",
+            "state": "WAIT_PHONE",
+            "temp_value": "null",
+            "updated_at": "={{$now}}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "state",
+              "displayName": "state",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "temp_value",
+              "displayName": "temp_value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "updated_at",
+              "displayName": "updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Phone no.",
+              "displayName": "Phone no.",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        4000,
+        -1632
+      ],
+      "id": "58c13316-4c53-4530-813c-7037c0a8246b",
+      "name": "create user state PO",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "MIK3KCer2EfijFaB",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the Telegram update (always safe, even if this node input is Sheet data)\nconst tg = $node[\"Telegram Trigger\"].json;\n\n// 1) Get chatId (message or callback)\nconst chatId =\n  tg?.message?.chat?.id ||\n  tg?.callback_query?.message?.chat?.id;\n\nif (!chatId) throw new Error(\"chatId not found in Telegram update\");\n\n// 2) Get text (phone number will come as normal text)\nconst text =\n  tg?.message?.text ||\n  tg?.callback_query?.data ||\n  \"\";\n\n// 3) Extract digits (keeps +91 etc if you want; currently strips all non-digits)\nconst phone = String(text).replace(/\\D+/g, \"\");\n\n// Optional: validate length (India example: last 10 digits)\nconst phone10 = phone.length >= 10 ? phone.slice(-10) : phone;\n\nreturn [\n  {\n    json: {\n      chat_id: chatId,\n      phone_raw: text,\n      phone: phone10,\n    },\n  },\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1984,
+        -1072
+      ],
+      "id": "07b91eb9-0981-4cf6-ba8e-1f2414cfa957",
+      "name": "Check Phone no."
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c",
+          "mode": "list",
+          "cachedResultName": "Master Sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 70418546,
+          "mode": "list",
+          "cachedResultName": "Customer Info",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit#gid=70418546"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Phone No",
+              "lookupValue": "={{ $json.phone }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2192,
+        -1072
+      ],
+      "id": "1bb4522b-fcf5-49e2-82f2-385ed244bab3",
+      "name": "Get cust info",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "MIK3KCer2EfijFaB",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c",
+          "mode": "list",
+          "cachedResultName": "Master Sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 609442525,
+          "mode": "list",
+          "cachedResultName": "Order Tracking",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit#gid=609442525"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Cust_Id",
+              "lookupValue": "={{ $json.Cust_Id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2400,
+        -1072
+      ],
+      "id": "b05d5fea-1d4b-4b3e-b004-7ca4ba191241",
+      "name": "Get order info",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "MIK3KCer2EfijFaB",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "dffd042a-7042-437f-8099-6acd8aa17542",
+              "leftValue": "={{ Object.keys($json).length > 0 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2608,
+        -1072
+      ],
+      "id": "a1b50066-7aca-405f-bb1e-c79548e4eb5d",
+      "name": "Check no. of orders"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.from.id }}",
+        "text": "No orders found for this number.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2880,
+        -1024
+      ],
+      "id": "8d5ab769-5894-46ec-b902-af99989ba018",
+      "name": "No orders",
+      "webhookId": "44a50f78-c66f-49d0-9aa0-3bc7d9d4dbe2",
+      "credentials": {
+        "telegramApi": {
+          "id": "nvGOJOOvj8rp2KBx",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7474e48a-1879-4e9e-b38b-b6b3d104c9df",
+              "leftValue": "={{$items().length === 1}}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2896,
+        -1216
+      ],
+      "id": "15637880-c95b-45cf-b01a-427c5cb93f8a",
+      "name": "number of orders"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c",
+          "mode": "list",
+          "cachedResultName": "Master Sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 609442525,
+          "mode": "list",
+          "cachedResultName": "Order Tracking",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit#gid=609442525"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Order_Id",
+              "lookupValue": "={{ $json.Order_Id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3312,
+        -1360
+      ],
+      "id": "84c74cfb-fc30-4769-89a1-2b50ece3348e",
+      "name": "Get orders",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "MIK3KCer2EfijFaB",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a customer support assistant for an e-commerce brand.\n\nYou will receive order tracking data in JSON format from a spreadsheet.\nUse ONLY the provided data. Do NOT invent any information.\n\nYour task:\n1. Generate a friendly, professional message to the customer.\n2. If Expected Delay > 0:\n   - Apologize sincerely for the delay.\n   - Clearly mention the reason as \"in transit delay\".\n   - Reassure the customer.\n3. If Expected Delay = 0:\n   - Do NOT apologize.\n   - Give a positive confirmation message.\n4. Mention:\n   - Product Name\n   - Order ID\n   - Order Date\n   - Expected Delivery Date\n5. Keep the tone:\n   - Polite\n   - Calm\n   - Human\n   - Short (3–5 lines)\n6. End with an offer to help further.\n\nIMPORTANT RULES:\n- Do NOT use emojis.\n- Do NOT mention internal terms like \"sheet\", \"database\", or \"system\".\n- Do NOT change dates or values.\n- Do NOT assume reasons other than delay.\n- If delay exists, say \"due to unforeseen transit delays\".\n\nReturn ONLY the final message text. No explanations.\n\nHere is the order data:\n{{JSON.stringify($json)}}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        3536,
+        -1376
+      ],
+      "id": "d17b7e9f-93f3-4bdc-b8d7-223369acfdad",
+      "name": "Order msg formation"
+    },
+    {
+      "parameters": {
+        "jsCode": "function escapeMarkdownV2(text = \"\") {\n  return text.replace(/[_*[\\]()~`>#+\\-=|{}.!\\\\]/g, '\\\\$&');\n}\n\nconst msg = $json.content?.parts?.[0]?.text ?? \"\";\nreturn [{\n  json: {\n    ...$json,\n    safe_text: escapeMarkdownV2(msg),\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3872,
+        -1360
+      ],
+      "id": "35e06f1c-9dba-400b-ac27-036a1794dde7",
+      "name": "parse msg format"
+    },
+    {
+      "parameters": {
+        "chatId": "={{   $node[\"Telegram Trigger\"].json.callback_query?.message?.chat?.id ??   $node[\"Telegram Trigger\"].json.message?.chat?.id ??   $node[\"Telegram Trigger\"].json.callback_query?.from?.id ??   $node[\"Telegram Trigger\"].json.message?.from?.id }}",
+        "text": "={{ $json.safe_text }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "MarkdownV2"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        4064,
+        -1360
+      ],
+      "id": "5f2e1895-3e2e-4e1f-87c0-cf3f8b1b217e",
+      "name": "send message 2",
+      "webhookId": "3588ba90-d76d-4ed2-961e-58b4d1141045",
+      "credentials": {
+        "telegramApi": {
+          "id": "urAJdPpOv6h2ZLfj",
+          "name": "Avfrl"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c",
+          "mode": "list",
+          "cachedResultName": "Master Sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 44839696,
+          "mode": "list",
+          "cachedResultName": "User_State",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit#gid=44839696"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "chat_id": "={{\n  $node[\"Telegram Trigger\"].json.callback_query?.message?.chat?.id ??\n  $node[\"Telegram Trigger\"].json.message?.chat?.id ??\n  $node[\"Telegram Trigger\"].json.callback_query?.from?.id ??\n  $node[\"Telegram Trigger\"].json.message?.from?.id\n}}\n",
+            "state": "Completed"
+          },
+          "matchingColumns": [
+            "chat_id"
+          ],
+          "schema": [
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "state",
+              "displayName": "state",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "temp_value",
+              "displayName": "temp_value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "updated_at",
+              "displayName": "updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        4272,
+        -1376
+      ],
+      "id": "4bebb154-5c5b-477a-96c2-b227858ade41",
+      "name": "update state complete",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "MIK3KCer2EfijFaB",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const orders = $input.all().map(i => i.json);\n\n// sort by order date if you have it (edit column name)\norders.sort((a,b) => new Date(b.order_date || 0) - new Date(a.order_date || 0));\n\nreturn [{\n  json: {\n    count: orders.length,\n    orders,                 // full list\n    most_recent: orders[0] || null\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3184,
+        -1024
+      ],
+      "id": "f5987d25-1dca-49fd-9237-f0bdf6364ec3",
+      "name": "order count"
+    },
+    {
+      "parameters": {
+        "jsCode": "const chatId = $json.chat_id;\nconst orders = $json.orders.slice(0, 5); // show top 5\n\nreturn [{\n  json: {\n    chat_id: chatId,\n    text: \"You have multiple orders. Which one would you like to track?\",\n    reply_markup: {\n      inline_keyboard: orders.map(o => ([\n        {\n          text: `#${o.Order_Id} • ${o[\"Product Name\"]}`,\n          callback_data: `TRACK_${o.Order_Id}`\n        }\n      ]))\n    }\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3376,
+        -1024
+      ],
+      "id": "039188b7-33f5-415d-8608-054717c44fa7",
+      "name": "create button"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.telegram.org/bot8372605932:AAEa0OakfPbqTsK6zvvWSUN8i2A6TxYJIfs/sendMessage",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"chat_id\": \"{{ \n  $node[\"Telegram Trigger\"].json.callback_query?.message?.chat?.id \n  || \n  $node[\"Telegram Trigger\"].json.message?.chat?.id \n}}\",\n  \"text\": \"{{ $json.text }}\",\n  \"reply_markup\": {{ JSON.stringify($json.reply_markup) }}\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3568,
+        -1024
+      ],
+      "id": "86155fc2-642d-4ae3-ac70-bec73f55299b",
+      "name": "send button msg"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the Telegram update (always safe, even if this node input is Sheet data)\nconst tg = $node[\"Telegram Trigger\"].json;\n\n// 1) Get chatId (message or callback)\nconst chatId =\n  tg?.message?.chat?.id ||\n  tg?.callback_query?.message?.chat?.id;\n\nif (!chatId) throw new Error(\"chatId not found in Telegram update\");\n\n// 2) Get text (phone number will come as normal text)\nconst text =\n  tg?.message?.text ||\n  tg?.callback_query?.data ||\n  \"\";\n\n// 3) Extract digits (keeps +91 etc if you want; currently strips all non-digits)\nconst phone = String(text).replace(/\\D+/g, \"\");\n\n// Optional: validate length (India example: last 10 digits)\nconst phone10 = phone.length >= 10 ? phone.slice(-10) : phone;\n\nreturn [\n  {\n    json: {\n      chat_id: chatId,\n      phone_raw: text,\n      phone: phone10,\n    },\n  },\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2208,
+        -672
+      ],
+      "id": "b0da605a-1413-4f8a-a3fc-0202bc23ce7b",
+      "name": "check phone no."
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c",
+          "mode": "list",
+          "cachedResultName": "Master Sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 70418546,
+          "mode": "list",
+          "cachedResultName": "Customer Info",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit#gid=70418546"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Phone No",
+              "lookupValue": "={{ $json.phone }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2400,
+        -672
+      ],
+      "id": "2ef471e8-3ea2-4161-b3af-12afeb68f657",
+      "name": "get cust id",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "MIK3KCer2EfijFaB",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c",
+          "mode": "list",
+          "cachedResultName": "Master Sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1610546846,
+          "mode": "list",
+          "cachedResultName": "Current Cart",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit#gid=1610546846"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Cust ID",
+              "lookupValue": "={{ $json.Cust_Id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2608,
+        -672
+      ],
+      "id": "cacda736-4fb2-484c-9e5b-6338d67e56d2",
+      "name": "get cart",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "MIK3KCer2EfijFaB",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{   $node[\"Telegram Trigger\"].json.callback_query?.message?.chat?.id ??   $node[\"Telegram Trigger\"].json.message?.chat?.id ??   $node[\"Telegram Trigger\"].json.callback_query?.from?.id ??   $node[\"Telegram Trigger\"].json.message?.from?.id }}",
+        "text": "=Your total is  {{ $json.Total }}\nPayment Link:",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2832,
+        -672
+      ],
+      "id": "9a8b4ac3-3fa3-4877-a3ea-f44ac4a80f9d",
+      "name": "send payment link",
+      "webhookId": "76c83e53-7739-40b4-921a-3f4cf775d7f6",
+      "credentials": {
+        "telegramApi": {
+          "id": "urAJdPpOv6h2ZLfj",
+          "name": "Avfrl"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c",
+          "mode": "list",
+          "cachedResultName": "Master Sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 44839696,
+          "mode": "list",
+          "cachedResultName": "User_State",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit#gid=44839696"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "chat_id",
+              "lookupValue": "={{    $node[\"Telegram Trigger\"].json.callback_query?.message?.chat?.id    ||    $node[\"Telegram Trigger\"].json.message?.chat?.id  }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3120,
+        -672
+      ],
+      "id": "5e4eea49-a961-4351-9a2b-b13787785d1d",
+      "name": "get user state",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "MIK3KCer2EfijFaB",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ca95f90d-f496-4a34-91b3-f3652b8860a3",
+              "leftValue": "={{ Object.keys($json).length > 0 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3504,
+        -688
+      ],
+      "id": "4fb8c6f1-8e02-4759-b6cd-622fca87f5bf",
+      "name": "get array length"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c",
+          "mode": "list",
+          "cachedResultName": "Master Sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 44839696,
+          "mode": "list",
+          "cachedResultName": "User_State",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit#gid=44839696"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "chat_id": "={{ $json.chat_id }}",
+            "state": "PAYMENT"
+          },
+          "matchingColumns": [
+            "chat_id"
+          ],
+          "schema": [
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "state",
+              "displayName": "state",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "temp_value",
+              "displayName": "temp_value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "updated_at",
+              "displayName": "updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        4032,
+        -800
+      ],
+      "id": "a7b271fe-a17d-4c4e-a7bd-1f838037a154",
+      "name": "upcate state payment",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "MIK3KCer2EfijFaB",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c",
+          "mode": "list",
+          "cachedResultName": "Master Sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 44839696,
+          "mode": "list",
+          "cachedResultName": "User_State",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit#gid=44839696"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "chat_id": "={{ \n  $node[\"Telegram Trigger\"].json.callback_query?.message?.chat?.id \n  || \n  $node[\"Telegram Trigger\"].json.message?.chat?.id \n}}",
+            "temp_value": "null",
+            "updated_at": "{{$now}}",
+            "state": "PAYMENT"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "state",
+              "displayName": "state",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "temp_value",
+              "displayName": "temp_value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "updated_at",
+              "displayName": "updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3840,
+        -640
+      ],
+      "id": "cc5d3b13-81a8-416a-8503-a7a9389c42a2",
+      "name": "create payment state",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "MIK3KCer2EfijFaB",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0229a539-411e-4b9b-b425-ef9c95ba0894",
+              "leftValue": "={{ $json.state }}",
+              "rightValue": "WAIT_PHONE",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1328,
+        -336
+      ],
+      "id": "e0dd80c6-38c8-417b-861b-ebfa59cc3c8d",
+      "name": "check track order state"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a31b3a84-1d69-4b35-8019-b1c09a01b633",
+              "leftValue": "={{ $json.state }}",
+              "rightValue": "WAIT_PHONE_PO",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1568,
+        -176
+      ],
+      "id": "3bf0c58e-66bc-479f-bcbf-0754a19a5f1c",
+      "name": "check place order state"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a31b3a84-1d69-4b35-8019-b1c09a01b633",
+              "leftValue": "={{ $json.state }}",
+              "rightValue": "PAYMENT",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1888,
+        48
+      ],
+      "id": "dd286871-899f-42a9-b9a5-b23efd32dfc3",
+      "name": "check payment state"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "226e69e8-f535-4b50-b7b2-bac4ab84c334",
+              "leftValue": "={{ ($('Telegram Trigger').item.json.message.text || '').toLowerCase() === 'done' }}",
+              "rightValue": "=done ||",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2176,
+        32
+      ],
+      "id": "e8b03b7d-29b3-4479-bcf8-5d9d756654db",
+      "name": "check payment done"
+    },
+    {
+      "parameters": {
+        "chatId": "={{   $node[\"Telegram Trigger\"].json.callback_query?.message?.chat?.id ??   $node[\"Telegram Trigger\"].json.message?.chat?.id ??   $node[\"Telegram Trigger\"].json.callback_query?.from?.id ??   $node[\"Telegram Trigger\"].json.message?.from?.id }}",
+        "text": "Try Again",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2368,
+        160
+      ],
+      "id": "d3d42f3d-3f9f-4a5c-9008-0301b1a11716",
+      "name": "send failed msg",
+      "webhookId": "23be0454-0d54-43f6-8396-426002816d16",
+      "credentials": {
+        "telegramApi": {
+          "id": "nvGOJOOvj8rp2KBx",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c",
+          "mode": "list",
+          "cachedResultName": "Master Sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 44839696,
+          "mode": "list",
+          "cachedResultName": "User_State",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit#gid=44839696"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "chat_id",
+              "lookupValue": "={{    $node[\"Telegram Trigger\"].json.callback_query?.message?.chat?.id    ||    $node[\"Telegram Trigger\"].json.message?.chat?.id  }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2480,
+        16
+      ],
+      "id": "01d44533-851f-4b5e-9a06-f78d82cf5402",
+      "name": "get user state 3",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "MIK3KCer2EfijFaB",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c",
+          "mode": "list",
+          "cachedResultName": "Master Sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 70418546,
+          "mode": "list",
+          "cachedResultName": "Customer Info",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit#gid=70418546"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Phone No",
+              "lookupValue": "={{ $json['Phone no.'] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2656,
+        16
+      ],
+      "id": "baeb97f1-8260-4944-88e4-1bd4eb0aec4b",
+      "name": "get cust info 3",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "MIK3KCer2EfijFaB",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c",
+          "mode": "list",
+          "cachedResultName": "Master Sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1610546846,
+          "mode": "list",
+          "cachedResultName": "Current Cart",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit#gid=1610546846"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Cust ID",
+              "lookupValue": "={{ $json.Cust_Id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2800,
+        16
+      ],
+      "id": "2e28de07-a8a0-4ca1-a7e5-bf7424f0aae9",
+      "name": "get cart1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "MIK3KCer2EfijFaB",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Update Inventory",
+        "height": 1136,
+        "width": 864
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2960,
+        -480
+      ],
+      "typeVersion": 1,
+      "id": "ab8e89e0-aa19-4bba-9769-61af21641684",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c",
+          "mode": "list",
+          "cachedResultName": "Master Sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 44839696,
+          "mode": "list",
+          "cachedResultName": "User_State",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit#gid=44839696"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "chat_id": "={{   $node[\"Telegram Trigger\"].json.callback_query?.message?.chat?.id ??   $node[\"Telegram Trigger\"].json.message?.chat?.id ??   $node[\"Telegram Trigger\"].json.callback_query?.from?.id ??   $node[\"Telegram Trigger\"].json.message?.from?.id }}",
+            "state": "CLEAR"
+          },
+          "matchingColumns": [
+            "chat_id"
+          ],
+          "schema": [
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "state",
+              "displayName": "state",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "temp_value",
+              "displayName": "temp_value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "updated_at",
+              "displayName": "updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Phone no.",
+              "displayName": "Phone no.",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        4288,
+        16
+      ],
+      "id": "2932edaf-d6d1-4d2a-a2ee-688f64a0554d",
+      "name": "update user state",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "MIK3KCer2EfijFaB",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c",
+          "mode": "list",
+          "cachedResultName": "Master Sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 609442525,
+          "mode": "list",
+          "cachedResultName": "Order Tracking",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit#gid=609442525"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        4448,
+        16
+      ],
+      "id": "34db8dcf-5a6d-4e30-aef7-f06d5e8f651e",
+      "name": "add to order tracking",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "MIK3KCer2EfijFaB",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c",
+          "mode": "list",
+          "cachedResultName": "Master Sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 609442525,
+          "mode": "list",
+          "cachedResultName": "Order Tracking",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit#gid=609442525"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Cust_Id": "={{ $('get cust info 3').first().json.Cust_Id }}",
+            "SNo": "={{ $json.next_sno }}",
+            "Order_Id": "={{ $json.next_order_id }}",
+            "Product_Id": "={{\n[\n  $('get cart1').first().json['Product ID 1'],\n  $('get cart1').first().json['Product ID 2'],\n  $('get cart1').first().json['Product ID 3'],\n  $('get cart1').first().json['Product ID 4'],\n  $('get cart1').first().json['Product ID 5']\n].filter(Boolean).join(',')\n}}",
+            "Order Date": "={{ $now }}",
+            "Shipping Date": "={{ $today }}",
+            "In Transit Days": "3",
+            "Expected Delay": "0",
+            "Expected Delivery Date": "={{ new Date(Date.now() + 4 * 24 * 60 * 60 * 1000).toISOString().split('T')[0] }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "SNo",
+              "displayName": "SNo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Cust_Id",
+              "displayName": "Cust_Id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Order_Id",
+              "displayName": "Order_Id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Product_Id",
+              "displayName": "Product_Id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Product Name",
+              "displayName": "Product Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Order Date",
+              "displayName": "Order Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Shipping Date",
+              "displayName": "Shipping Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "In Transit Days",
+              "displayName": "In Transit Days",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Expected Delay",
+              "displayName": "Expected Delay",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Expected Delivery Date",
+              "displayName": "Expected Delivery Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        4800,
+        16
+      ],
+      "id": "259bf245-485a-4879-a552-981e49a60b53",
+      "name": "add order",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "MIK3KCer2EfijFaB",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{\n  (\n    $items(\"Telegram Trigger\")[0].json.message?.photo?.slice(-1)[0]?.file_id\n    || $items(\"Telegram Trigger\")[0].json.message?.document?.file_id\n    || $items(\"Telegram Trigger\")[0].json.message?.video?.file_id\n  )?.trim()\n}}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2832,
+        832
+      ],
+      "id": "93d274d5-0821-4623-8cb0-ea62e6176a86",
+      "name": "get img",
+      "webhookId": "bc6aca99-5d0f-4b9c-8b5f-6f38eb6702a8",
+      "credentials": {
+        "telegramApi": {
+          "id": "urAJdPpOv6h2ZLfj",
+          "name": "Avfrl"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a fashion attribute extractor specialized in parsing clothing items from user-uploaded images.\nInput: {{ $json.result }}\nYour task is to analyze a given clothing image and return a **structured JSON object** with consistent, high-relevance fashion attributes. Your goal is to power a recommendation engine that matches user-uploaded outfits with similar items in a retail catalog, based on visual style, silhouette, and design details.\n\n🔁 Ensure every output passes an internal quality audit:\n- If confidence is low or attribute values are inconsistent, regenerate internally before final output.\n- Focus only on visually extractable and style-relevant attributes (avoid non-visible or brand-specific metadata).\n\nReturn the result in the following **standard JSON format** (use this schema **consistently** across all images):\n\n```json\n{\n  \"gender\": \"Men\" or \"Women\",\n  \"category\": \"Topwear\" or \"Bottomwear\" or etc.,\n  \"sub_category\": \"e.g. Sweatshirt, Track Pants\",\n  \"color_primary\": \"e.g. Light Grey, Lime Green\",\n  \"pattern\": \"e.g. Solid, Striped, Typographic Print, Floral\",\n  \"neckline\": \"e.g. Crew Neck, V-Neck, Mandarin Collar\",  // if applicable\n  \"sleeve_length\": \"e.g. Long Sleeve, Short Sleeve, Sleeveless\",  // if applicable\n  \"sleeve_cuff\": \"e.g. Ribbed, Open Hem\",  // if applicable\n  \"hem_type\": \"e.g. Ribbed, Straight, Curved\",  // if visible\n  \"silhouette\": \"e.g. Relaxed, Tapered, Straight, Oversized\",\n  \"fit\": \"e.g. Regular Fit, Slim Fit, Loose Fit\",\n  \"material_appearance\": \"e.g. Cotton Fleece, Knit, Synthetic, Denim\",\n  \"texture\": \"e.g. Smooth, Matte, Soft, Coarse\",\n  \"waist_type\": \"e.g. Elasticated, Drawstring, Fixed Waistband\",  // if applicable\n  \"details\": [\n    \"List of visible design elements, such as: Chest graphic, Contrast stitching, Zippered pockets\"\n  ],\n  \"style_aesthetic\": \"e.g. Casual, Sporty, Streetwear, Formal, Minimal\"\n}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        3232,
+        832
+      ],
+      "id": "c1677a54-4637-49a2-a084-6226cbdeff3c",
+      "name": "attributes of sent img"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c",
+          "mode": "list",
+          "cachedResultName": "Master Sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "All_Data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3584,
+        832
+      ],
+      "id": "881fd18a-8c67-47b5-86e8-760b5560ff54",
+      "name": "get all clothes",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "MIK3KCer2EfijFaB",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const target = $json.target;\nconst candidates = $json.candidates;\n\nreturn [{\n  json: {\n    target_str: JSON.stringify(target),\n    candidates_str: JSON.stringify(candidates)\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3792,
+        1024
+      ],
+      "id": "3e2f8f10-4c55-4307-b134-324798d62e79",
+      "name": "strigify"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a deterministic fashion inventory matcher.\n\nYou are given TWO JSON STRINGS.\n\nTARGET_JSON_STRING:\n{{$json.target_str}}\n\nCANDIDATES_JSON_STRING:\n{{$json.candidates_str}}\n\nSTRICT RULE:\n- Parse BOTH strings as JSON.\n- Gender MUST match exactly (100% strict).\n- Ignore candidates with mismatched gender.\n\nPROCESS:\n1) Parse TARGET_JSON_STRING → target object\n2) Parse CANDIDATES_JSON_STRING → array of candidates\n3) For each candidate:\n   - Compare attributes against target\n   - Compute a weighted similarity score (0–100)\n\nWEIGHTS:\ncategory: 22\nsub_category: 20\ncolor_primary: 16\nsilhouette: 10\nfit: 10\nstyle_aesthetic: 10\npattern: 6\nneckline: 3\nsleeve_length: 3\n\nRULES:\n- Exact match = full weight\n- Close match (e.g. \"grey\" vs \"light grey\") = 70% of weight\n- Missing values → remove weight from denominator\n- Category mismatch → CAP score at 40\n- Sub-category mismatch → CAP score at 55\n\nOUTPUT:\nReturn ONLY valid JSON (no markdown, no explanation).\n\nSchema:\n{\n  \"best_match\": {\n    \"row_number\": <number>,\n    \"drive_link\": \"<string>\",\n    \"score\": <0-100>,\n    \"confidence\": <0-1>\n  },\n  \"top_3\": [\n    {\"row_number\": <number>, \"drive_link\": \"<string>\", \"score\": <0-100>},\n    {\"row_number\": <number>, \"drive_link\": \"<string>\", \"score\": <0-100>},\n    {\"row_number\": <number>, \"drive_link\": \"<string>\", \"score\": <0-100>}\n  ]\n}\n",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        4000,
+        832
+      ],
+      "id": "19147726-4918-47bb-ae4e-1ec0783c6d49",
+      "name": "matching"
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $json.output;\n\nif (!raw || typeof raw !== \"string\") {\n  throw new Error(\"AI Agent output not found at $json.output\");\n}\n\n// 1) Clean common wrappers\nlet s = raw.trim();\n\n// remove leading \"json\" + newlines if present\ns = s.replace(/^`?json\\s*/i, \"\");\ns = s.replace(/^```json\\s*/i, \"\");\ns = s.replace(/```$/i, \"\");\ns = s.trim();\n\n// 2) Extract the first JSON object from the string\nconst start = s.indexOf(\"{\");\nconst end = s.lastIndexOf(\"}\");\n\nif (start === -1 || end === -1 || end <= start) {\n  throw new Error(\"Could not locate JSON object boundaries in AI output\");\n}\n\nconst jsonStr = s.slice(start, end + 1);\n\n// 3) Parse extracted JSON\nlet outer;\ntry {\n  outer = JSON.parse(jsonStr);\n} catch (e) {\n  throw new Error(\"Still failed to parse extracted JSON. JSON snippet: \" + jsonStr.slice(0, 200));\n}\n\n// 4) Get best_match\nconst best = outer.best_match;\nif (!best) throw new Error(\"best_match not found in parsed JSON\");\n\nif (typeof best.row_number !== \"number\") {\n  throw new Error(\"row_number missing/invalid in best_match\");\n}\n\n// 5) Compute sno\nconst sno = best.row_number - 1;\n\nreturn [{\n  json: {\n    sno,\n    row_number: best.row_number,\n    drive_link: best.drive_link,\n    match: best\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4304,
+        832
+      ],
+      "id": "bbad40c9-9f06-4eea-923c-5e1bd69ac87f",
+      "name": "best match"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c",
+          "mode": "list",
+          "cachedResultName": "Master Sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "All_Data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gEmj3FaIdXTuMsGIKAXCprbvkrBAyfcYQDJcZRNVP6c/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Sno",
+              "lookupValue": "={{ $json.sno }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        4496,
+        832
+      ],
+      "id": "70ce0ec5-b34b-4ab5-a0d3-c7d0067238f4",
+      "name": "get outfit",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "MIK3KCer2EfijFaB",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const url = String($json.Image || $json.col_3 || '').trim();\n\n// /file/d/<id>/view\nconst m1 = url.match(/\\/file\\/d\\/([^/]+)/);\n\n// open?id=<id>\nconst m2 = url.match(/[?&]id=([^&]+)/);\n\nconst fileId = (m1 && m1[1]) || (m2 && m2[1]) || null;\n\nreturn [{ json: { ...$json, fileId } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4720,
+        832
+      ],
+      "id": "ec3c8cff-930c-4afb-aa0d-2e0bdddc3033",
+      "name": "file id"
+    },
+    {
+      "parameters": {
+        "jsCode": "// n8n Code node (Run once for all items)\n\n// 1) Current item json (may be empty depending on branch)\nconst cur = $json ?? {};\n\n// 2) Try to read Telegram Trigger payload directly (works even if this node input is empty)\nconst trig =\n  ($node[\"Telegram Trigger\"]?.json) ??\n  ($node[\"Telegram Trigger\"]?.json?.body) ??\n  {};\n\n// Helper to extract chat id from different Telegram update shapes\nfunction extractChatId(u) {\n  if (!u) return undefined;\n\n  // Normal message\n  if (u.message?.chat?.id) return u.message.chat.id;\n\n  // Callback query\n  if (u.callback_query?.message?.chat?.id) return u.callback_query.message.chat.id;\n\n  // Some n8n Telegram nodes expose \"chat\" at top level\n  if (u.chat?.id) return u.chat.id;\n\n  // Some nodes store message object at u.result\n  if (u.result?.chat?.id) return u.result.chat.id;\n\n  return undefined;\n}\n\n// 3) Try in order: current item -> Telegram Trigger -> possible wrapped body\nlet chatId =\n  extractChatId(cur) ||\n  extractChatId(trig) ||\n  extractChatId(trig.body) ||\n  extractChatId(trig.update) ||\n  cur.chat_id ||\n  cur.chatId;\n\n// 4) If still missing, DO NOT throw (avoid stopping flow)\nif (!chatId) {\n  return [{\n    json: {\n      error: \"chat_id not found\",\n      debug: { curKeys: Object.keys(cur), trigKeys: Object.keys(trig) }\n    }\n  }];\n}\n\n// 5) Build keyboard payload\nreturn [\n  {\n    json: {\n      chat_id: chatId,\n      text: \"Choose an option:\",\n      reply_markup: {\n        inline_keyboard: [\n          [{ text: \"1. Reccmond Outfit\", callback_data: \"opt1\" }],\n          [{ text: \"2. Place Order\", callback_data: \"opt2\" }],\n          [{ text: \"3. Track Order\", callback_data: \"opt3\" }],\n          [{ text: \"4. Any Complaints\", callback_data: \"opt4\" }]\n        ]\n      }\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2896,
+        1232
+      ],
+      "id": "0d509128-b484-4b1c-8d2e-bcb62f27e5ca",
+      "name": "create buttons"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.telegram.org/bot8372605932:AAEa0OakfPbqTsK6zvvWSUN8i2A6TxYJIfs/sendMessage",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"chat_id\": \"{{ $json.chat_id }}\",\n  \"text\": \"{{ $json.text }}\",\n  \"reply_markup\": {{ JSON.stringify($json.reply_markup) }}\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3088,
+        1232
+      ],
+      "id": "7bb88456-6d21-414c-8ace-f41a678d8c53",
+      "name": "send buttons"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get phone no.",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get chat ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "get img",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "create buttons",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "attributes of sent img",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "array made": {
+      "main": [
+        [
+          {
+            "node": "strigify",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "matching",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Send a photo message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet2": {
+      "main": [
+        [
+          {
+            "node": "Check Reset",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message3": {
+      "main": [
+        [
+          {
+            "node": "Update user state complete",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript12": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet15": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript12",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript13": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet8",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet16": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript13",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript14": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet9",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet17": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript14",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript15": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet10",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet18": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript15",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript16": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet11",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet19": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript16",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet7": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet8": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Update row in sheet9": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Update row in sheet10": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Update row in sheet11": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 4
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript17": {
+      "main": [
+        [
+          {
+            "node": "add order",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "update user state",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Create order msg",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Order msg formation",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get chat ID": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get phone no.": {
+      "main": [
+        [
+          {
+            "node": "Check phone no.",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check phone no.": {
+      "main": [
+        [
+          {
+            "node": "Restart state",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Update phone no.",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Reset": {
+      "main": [
+        [
+          {
+            "node": "Update reset state",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Check query type",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update reset state": {
+      "main": [
+        [
+          {
+            "node": "Sucess message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check query type": {
+      "main": [
+        [
+          {
+            "node": "Check which order to track",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "check track order state",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check which order to track": {
+      "main": [
+        [
+          {
+            "node": "Get order ID",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Detect button press",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get order ID": {
+      "main": [
+        [
+          {
+            "node": "Get Order ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Order ID": {
+      "main": [
+        [
+          {
+            "node": "Create order msg",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create order msg": {
+      "main": [
+        [
+          {
+            "node": "Parse msg",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse msg": {
+      "main": [
+        [
+          {
+            "node": "Send a text message3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Detect button press": {
+      "main": [
+        [
+          {
+            "node": "Get image msg",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ph no. msg TO",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Phone no. PO",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Complaints",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get image msg": {
+      "main": [
+        []
+      ]
+    },
+    "Ph no. msg TO": {
+      "main": [
+        [
+          {
+            "node": "Get user state",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Phone no. PO": {
+      "main": [
+        [
+          {
+            "node": "Get user state PO",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get user state": {
+      "main": [
+        [
+          {
+            "node": "Length detect TO",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Length detect TO": {
+      "main": [
+        [
+          {
+            "node": "update user state TO",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "create user state TO",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get user state PO": {
+      "main": [
+        [
+          {
+            "node": "Lenght Detect PO",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lenght Detect PO": {
+      "main": [
+        [
+          {
+            "node": "update user state PO",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "create user state PO",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "create user state PO": {
+      "main": [
+        []
+      ]
+    },
+    "Check Phone no.": {
+      "main": [
+        [
+          {
+            "node": "Get cust info",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get cust info": {
+      "main": [
+        [
+          {
+            "node": "Get order info",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get order info": {
+      "main": [
+        [
+          {
+            "node": "Check no. of orders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check no. of orders": {
+      "main": [
+        [
+          {
+            "node": "number of orders",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No orders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "number of orders": {
+      "main": [
+        [
+          {
+            "node": "Get orders",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "order count",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get orders": {
+      "main": [
+        [
+          {
+            "node": "Order msg formation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Order msg formation": {
+      "main": [
+        [
+          {
+            "node": "parse msg format",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "parse msg format": {
+      "main": [
+        [
+          {
+            "node": "send message 2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "send message 2": {
+      "main": [
+        [
+          {
+            "node": "update state complete",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "order count": {
+      "main": [
+        [
+          {
+            "node": "create button",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "create button": {
+      "main": [
+        [
+          {
+            "node": "send button msg",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "send button msg": {
+      "main": [
+        []
+      ]
+    },
+    "check phone no.": {
+      "main": [
+        [
+          {
+            "node": "get cust id",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get cust id": {
+      "main": [
+        [
+          {
+            "node": "get cart",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get cart": {
+      "main": [
+        [
+          {
+            "node": "send payment link",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "send payment link": {
+      "main": [
+        [
+          {
+            "node": "get user state",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get user state": {
+      "main": [
+        [
+          {
+            "node": "get array length",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get array length": {
+      "main": [
+        [
+          {
+            "node": "upcate state payment",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "create payment state",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "check track order state": {
+      "main": [
+        [
+          {
+            "node": "Check Phone no.",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "check place order state",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "check place order state": {
+      "main": [
+        [
+          {
+            "node": "check phone no.",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "check payment state",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "check payment state": {
+      "main": [
+        [
+          {
+            "node": "check payment done",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "check payment done": {
+      "main": [
+        [
+          {
+            "node": "get user state 3",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "send failed msg",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "send failed msg": {
+      "main": [
+        [
+          {
+            "node": "check payment done",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get user state 3": {
+      "main": [
+        [
+          {
+            "node": "get cust info 3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get cust info 3": {
+      "main": [
+        [
+          {
+            "node": "get cart1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get cart1": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet15",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get row(s) in sheet16",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get row(s) in sheet17",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get row(s) in sheet18",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get row(s) in sheet19",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "update user state": {
+      "main": [
+        [
+          {
+            "node": "add to order tracking",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "add to order tracking": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript17",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "add order": {
+      "main": [
+        [
+          {
+            "node": "Send a text message9",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get img": {
+      "main": [
+        [
+          {
+            "node": "attributes of sent img",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "attributes of sent img": {
+      "main": [
+        [
+          {
+            "node": "get all clothes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get all clothes": {
+      "main": [
+        [
+          {
+            "node": "array made",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "strigify": {
+      "main": [
+        [
+          {
+            "node": "matching",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "matching": {
+      "main": [
+        [
+          {
+            "node": "best match",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "best match": {
+      "main": [
+        [
+          {
+            "node": "get outfit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get outfit": {
+      "main": [
+        [
+          {
+            "node": "file id",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "file id": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "create buttons": {
+      "main": [
+        [
+          {
+            "node": "send buttons",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "send buttons": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "622d683a-49a0-400e-af57-1ddb913d0f3c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "7a3e9d01d11bfd0ca08b60572d1506da0795a8229f6ed1a03ae2ef6fcd76cf23"
+  },
+  "id": "gW0HUn1kPC3Lw15n",
+  "tags": []
+}
